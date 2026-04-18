@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us | Urban Brew Cafe</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        coffee: {
+                            light: '#f5ebe1',
+                            DEFAULT: '#6f4e37',
+                            dark: '#4a3026',
+                            accent: '#d97706',
+                            black: '#1c1917'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Alpine.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-coffee-light text-coffee-black antialiased relative">
+
+    <div x-data="{ 
+        get cartCount() {
+            return JSON.parse(localStorage.getItem('cart') || '[]').reduce((count, item) => count + item.quantity, 0);
+        }
+    }">
+
+        <!-- Navigation Bar -->
+        <nav x-data="{ mobileMenuOpen: false }" class="w-full top-0 z-50 transition-all duration-300 px-6 lg:px-12 flex justify-between items-center glass py-3 sticky">
+            <a href="index.html" class="flex items-center gap-2 group">
+                <i data-lucide="coffee" class="w-8 h-8 text-coffee-dark group-hover:text-coffee-accent transition-colors"></i>
+                <span class="font-serif text-2xl font-bold tracking-tight text-coffee-dark">Urban Brew</span>
+            </a>
+            <div class="hidden md:flex gap-8 items-center font-medium">
+                <a href="index.html" class="text-coffee-dark hover:text-coffee-accent transition-colors">Home</a>
+                <a href="menu.html" class="text-coffee-dark hover:text-coffee-accent transition-colors">Menu</a>
+                <a href="about.html" class="text-coffee-dark hover:text-coffee-accent transition-colors">About</a>
+                <a href="contact.html" class="text-coffee-dark hover:text-coffee-accent transition-colors">Contact</a>
+            </div>
+            <!-- Mobile Toggle -->
+            <button @click="mobileMenuOpen = !mobileMenuOpen" class="md:hidden text-coffee-dark">
+                <i data-lucide="menu" class="w-7 h-7"></i>
+            </button>
+            <div x-show="mobileMenuOpen" @click.away="mobileMenuOpen = false" class="absolute top-full left-0 w-full glass-dark text-white flex flex-col p-6 shadow-xl md:hidden gap-4 rounded-b-2xl" x-cloak>
+                <a href="index.html" class="text-lg hover:text-coffee-accent">Home</a>
+                <a href="menu.html" class="text-lg hover:text-coffee-accent">Menu</a>
+                <a href="about.html" class="text-lg hover:text-coffee-accent">About</a>
+                <a href="contact.html" class="text-lg hover:text-coffee-accent">Contact</a>
+            </div>
+        </nav>
+
+        <main>
+            <!-- Hero section for About -->
+            <section class="py-20 bg-white">
+                <div class="container mx-auto px-6 flex flex-col md:flex-row items-center gap-12">
+                    <div class="md:w-1/2" x-data="{ show: false }" x-init="setTimeout(() => show = true, 100)">
+                        <div x-show="show" x-transition:enter="transition ease-out duration-1000 transform" x-transition:enter-start="opacity-0 -translate-x-12" x-transition:enter-end="opacity-100 translate-x-0">
+                            <p class="text-coffee-accent font-semibold tracking-widest uppercase mb-2">Our Story</p>
+                            <h1 class="text-5xl font-serif font-bold text-coffee-dark mb-6">Born from a passion for perfection.</h1>
+                            <p class="text-gray-600 mb-6 text-lg leading-relaxed">
+                                At Urban Brew Cafe, we believe that coffee is more than just a drink—it’s an experience. Founded in 2018 in the heart of the city, our mission has always been to provide a cozy sanctuary away from the hustle and bustle.
+                            </p>
+                            <p class="text-gray-600 text-lg leading-relaxed">
+                                We source our beans sustainably from small-batch farmers around the globe, ensuring every cup not only tastes incredible but also supports ethical farming practices.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="md:w-1/2">
+                        <img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&q=80&w=800" alt="Cafe Interior" class="rounded-2xl shadow-xl hover-scale">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Mission & Vision -->
+            <section class="py-20 bg-coffee text-white">
+                <div class="container mx-auto px-6 grid grid-cols-1 md:grid-cols-2 gap-12 text-center md:text-left">
+                    <div>
+                        <i data-lucide="target" class="w-12 h-12 text-coffee-accent mb-6 mx-auto md:mx-0"></i>
+                        <h2 class="text-3xl font-serif font-bold mb-4">Our Mission</h2>
+                        <p class="text-gray-200">To craft exceptional coffee experiences while fostering a sense of community, sustainability, and warmth in every interaction.</p>
+                    </div>
+                    <div>
+                        <i data-lucide="eye" class="w-12 h-12 text-coffee-accent mb-6 mx-auto md:mx-0"></i>
+                        <h2 class="text-3xl font-serif font-bold mb-4">Our Vision</h2>
+                        <p class="text-gray-200">To be the most loved neighborhood cafe, recognized globally for uncompromising quality, cozy aesthetics, and responsible sourcing.</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+        
+        <footer class="bg-coffee-black text-white py-16 border-t-[8px] border-coffee-dark">
+            <div class="container mx-auto px-6 text-center text-gray-500 text-sm">
+                &copy; 2026 Urban Brew Cafe. All rights reserved.
+            </div>
+        </footer>
+    </div>
+    <script>lucide.createIcons();</script>
+</body>
+</html>

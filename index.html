@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Urban Brew Cafe | Fresh Coffee, Cozy Vibes</title>
+    <meta name="description" content="Urban Brew Cafe offers fresh premium coffee, delicious snacks, and cozy vibes. Order online or visit our store.">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        coffee: {
+                            light: '#f5ebe1', // cream
+                            DEFAULT: '#6f4e37', // medium brown
+                            dark: '#4a3026', // dark brown
+                            accent: '#d97706', // gold/orange accent
+                            black: '#1c1917'  // soft black
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Alpine.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-coffee-light text-coffee-black antialiased relative">
+
+    <!-- Global Cart State using Alpine Storage -->
+    <div x-data="{ 
+        cartOpen: false,
+        init() {
+            if(!localStorage.getItem('cart')) localStorage.setItem('cart', JSON.stringify([]));
+        },
+        get cart() {
+            return JSON.parse(localStorage.getItem('cart') || '[]');
+        },
+        get cartTotal() {
+            return this.cart.reduce((total, item) => total + (item.price * item.quantity), 0);
+        },
+        get cartCount() {
+            return this.cart.reduce((count, item) => count + item.quantity, 0);
+        }
+    }">
+
+        <!-- Navigation Bar -->
+        <nav x-data="{ mobileMenuOpen: false, isScrolled: false }" 
+             @scroll.window="isScrolled = (window.pageYOffset > 20)"
+             :class="{ 'glass py-3': isScrolled, 'bg-transparent py-5': !isScrolled }"
+             class="fixed w-full top-0 z-50 transition-all duration-300 px-6 lg:px-12 flex justify-between items-center">
+            
+            <a href="index.html" class="flex items-center gap-2 group">
+                <i data-lucide="coffee" class="w-8 h-8 text-coffee-dark group-hover:text-coffee-accent transition-colors"></i>
+                <span class="font-serif text-2xl font-bold tracking-tight text-coffee-dark">Urban Brew</span>
+            </a>
+
+            <!-- Desktop Menu -->
+            <div class="hidden md:flex gap-8 items-center font-medium">
+                <a href="index.html" class="text-coffee-dark hover:text-coffee-accent transition-colors">Home</a>
+                <a href="menu.html" class="text-coffee-dark hover:text-coffee-accent transition-colors">Menu</a>
+                <a href="about.html" class="text-coffee-dark hover:text-coffee-accent transition-colors">About</a>
+                <a href="contact.html" class="text-coffee-dark hover:text-coffee-accent transition-colors">Contact</a>
+                
+                <div class="flex items-center gap-4 border-l border-coffee-dark/20 pl-4">
+                    <a href="login.html" class="text-sm hover:text-coffee-accent transition-colors">Login</a>
+                    <button @click="cartOpen = true" class="relative hover-scale bg-coffee text-white p-2 text-sm rounded-full flex items-center justify-center">
+                        <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                        <span x-show="cartCount > 0" x-text="cartCount" class="absolute -top-1 -right-1 bg-coffee-accent text-white text-xs font-bold w-4 h-4 rounded-full flex items-center justify-center"></span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Toggle -->
+            <button @click="mobileMenuOpen = !mobileMenuOpen" class="md:hidden text-coffee-dark">
+                <i data-lucide="menu" class="w-7 h-7"></i>
+            </button>
+
+            <!-- Mobile Menu -->
+            <div x-show="mobileMenuOpen" 
+                 x-transition:enter="transition ease-out duration-200"
+                 x-transition:enter-start="opacity-0 -translate-y-4"
+                 x-transition:enter-end="opacity-100 translate-y-0"
+                 x-transition:leave="transition ease-in duration-150"
+                 x-transition:leave-start="opacity-100 translate-y-0"
+                 x-transition:leave-end="opacity-0 -translate-y-4"
+                 @click.away="mobileMenuOpen = false"
+                 class="absolute top-full left-0 w-full glass-dark text-white flex flex-col p-6 shadow-xl md:hidden gap-4 rounded-b-2xl">
+                <a href="index.html" class="text-lg hover:text-coffee-accent">Home</a>
+                <a href="menu.html" class="text-lg hover:text-coffee-accent">Menu</a>
+                <a href="about.html" class="text-lg hover:text-coffee-accent">About</a>
+                <a href="contact.html" class="text-lg hover:text-coffee-accent">Contact</a>
+                <a href="login.html" class="text-lg hover:text-coffee-accent">Login / Signup</a>
+                <button @click="cartOpen = true; mobileMenuOpen = false" class="mt-2 flex items-center gap-2 justify-center bg-coffee-accent hover:bg-orange-600 transition-colors py-3 rounded-lg font-bold">
+                    <i data-lucide="shopping-bag" class="w-5 h-5"></i> View Cart (<span x-text="cartCount"></span>)
+                </button>
+            </div>
+        </nav>
+
+        <!-- Cart Sidebar -->
+        <div x-show="cartOpen" class="fixed inset-0 z-[60] overflow-hidden" x-cloak>
+            <div x-show="cartOpen" x-transition.opacity class="absolute inset-0 bg-black bg-opacity-50 transition-opacity" @click="cartOpen = false"></div>
+            
+            <section x-show="cartOpen" 
+                     x-transition:enter="transform transition ease-in-out duration-300" 
+                     x-transition:enter-start="translate-x-full" 
+                     x-transition:enter-end="translate-x-0" 
+                     x-transition:leave="transform transition ease-in-out duration-300" 
+                     x-transition:leave-start="translate-x-0" 
+                     x-transition:leave-end="translate-x-full" 
+                     class="absolute inset-y-0 right-0 w-full max-w-md bg-white shadow-xl flex flex-col">
+                <div class="px-6 py-6 border-b border-gray-200 flex items-center justify-between">
+                    <h2 class="text-2xl font-serif font-bold text-coffee-dark">Your Cart</h2>
+                    <button @click="cartOpen = false" class="text-gray-500 hover:text-coffee-dark transition-colors">
+                        <i data-lucide="x" class="w-6 h-6"></i>
+                    </button>
+                </div>
+                
+                <div class="flex-1 overflow-y-auto px-6 py-4">
+                    <template x-if="cart.length === 0">
+                        <div class="text-center py-12">
+                            <i data-lucide="shopping-cart" class="w-16 h-16 mx-auto text-gray-300 mb-4"></i>
+                            <p class="text-gray-500 text-lg">Your cart is empty.</p>
+                            <a href="menu.html" class="text-coffee-accent font-medium mt-2 inline-block hover:underline">Explore Menu</a>
+                        </div>
+                    </template>
+                    
+                    <ul class="space-y-6">
+                        <template x-for="(item, index) in cart" :key="item.id">
+                            <li class="flex items-center gap-4">
+                                <img :src="item.image" :alt="item.name" class="w-20 h-20 object-cover rounded-lg">
+                                <div class="flex-1">
+                                    <h4 class="font-serif font-bold text-coffee-dark text-lg" x-text="item.name"></h4>
+                                    <p class="text-coffee font-medium">$<span x-text="item.price.toFixed(2)"></span></p>
+                                    <div class="flex items-center gap-3 mt-2">
+                                        <button class="bg-gray-100 w-6 h-6 rounded-full flex items-center justify-center hover:bg-gray-200" 
+                                            @click="
+                                            let currentCart = JSON.parse(localStorage.getItem('cart'));
+                                            if(currentCart[index].quantity > 1) {
+                                                currentCart[index].quantity--;
+                                            } else {
+                                                currentCart.splice(index, 1);
+                                            }
+                                            localStorage.setItem('cart', JSON.stringify(currentCart));
+                                            $dispatch('cart-updated');
+                                            ">
+                                            -
+                                        </button>
+                                        <span x-text="item.quantity" class="text-sm font-bold"></span>
+                                        <button class="bg-gray-100 w-6 h-6 rounded-full flex items-center justify-center hover:bg-gray-200"
+                                            @click="
+                                            let currentCart = JSON.parse(localStorage.getItem('cart'));
+                                            currentCart[index].quantity++;
+                                            localStorage.setItem('cart', JSON.stringify(currentCart));
+                                            $dispatch('cart-updated');
+                                            ">
+                                            +
+                                        </button>
+                                    </div>
+                                </div>
+                            </li>
+                        </template>
+                    </ul>
+                </div>
+                
+                <div class="p-6 border-t border-gray-200 bg-gray-50" x-show="cart.length > 0">
+                    <div class="flex justify-between items-center text-xl font-bold mb-6 text-coffee-dark">
+                        <span>Total:</span>
+                        <span>$<span x-text="cartTotal.toFixed(2)"></span></span>
+                    </div>
+                    <a href="checkout.html" class="w-full bg-coffee hover:bg-coffee-dark text-white py-4 rounded-xl font-medium text-lg flex items-center justify-center gap-2 transition-colors">
+                        Proceed to Checkout <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                    </a>
+                </div>
+            </section>
+        </div>
+
+        <main>
+            <!-- Hero Section -->
+            <section class="relative min-h-screen flex items-center pt-20 overflow-hidden">
+                <div class="absolute inset-0 z-0">
+                    <img src="https://images.unsplash.com/photo-1497935586351-b67a49e012bf?auto=format&fit=crop&q=80&w=2000" alt="Coffee pouring" class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-black/40"></div>
+                </div>
+                
+                <div class="container mx-auto px-6 relative z-10 text-white" x-data="{ show: false }" x-init="setTimeout(() => show = true, 100)">
+                    <div class="max-w-xl" 
+                         x-show="show" 
+                         x-transition:enter="transition ease-out duration-1000 transform" 
+                         x-transition:enter-start="opacity-0 translate-y-12" 
+                         x-transition:enter-end="opacity-100 translate-y-0">
+                        <span class="text-coffee-accent font-bold tracking-wider uppercase text-sm mb-4 block">Welcome to Urban Brew</span>
+                        <h1 class="text-5xl md:text-7xl font-serif font-bold leading-tight mb-6 mt-2">
+                            Fresh Coffee,<br/>Cozy Vibes
+                        </h1>
+                        <p class="text-lg text-gray-200 mb-10 leading-relaxed max-w-md">
+                            Experience the finest artisanal coffee blends roasted daily. Join us for a perfect cup and an atmosphere that feels like home.
+                        </p>
+                        <div class="flex gap-4 flex-wrap">
+                            <a href="menu.html" class="bg-coffee-accent hover:bg-orange-600 text-white px-8 py-4 rounded-full font-semibold transition-all hover:shadow-lg flex items-center gap-2 hover-scale">
+                                Order Now <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                            </a>
+                            <a href="about.html" class="glass text-white px-8 py-4 rounded-full font-semibold transition-all hover:bg-white/20 hover:shadow-lg">
+                                Our Story
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Featured Section -->
+            <section class="py-24 bg-white relative -mt-4 rounded-t-3xl z-20 shadow-2xl">
+                <div class="container mx-auto px-6">
+                    <div class="text-center mb-16">
+                        <p class="text-coffee-accent font-semibold tracking-widest uppercase mb-2">Taste the Magic</p>
+                        <h2 class="text-4xl font-serif font-bold text-coffee-dark mb-4">Featured Brews</h2>
+                        <div class="w-24 h-1 bg-coffee mx-auto rounded-full"></div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+                        <!-- Item 1 -->
+                        <div class="group rounded-2xl overflow-hidden hover-scale bg-gray-50 border border-gray-100">
+                            <div class="relative h-64 overflow-hidden">
+                                <img src="https://images.unsplash.com/photo-1541167760496-1628856ab772?auto=format&fit=crop&q=80&w=800" alt="Latte Art" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                                <div class="absolute top-4 right-4 bg-white text-coffee-dark font-bold px-4 py-2 rounded-full shadow-md">
+                                    $4.50
+                                </div>
+                            </div>
+                            <div class="p-8 text-center">
+                                <h3 class="text-2xl font-serif font-bold text-coffee-dark mb-3">Caramel Macchiato</h3>
+                                <p class="text-gray-600 mb-6 line-clamp-2">Freshly steamed milk with vanilla-flavored syrup marked with espresso and topped with a caramel drizzle.</p>
+                                <a href="menu.html" class="inline-block border-2 border-coffee text-coffee hover:bg-coffee hover:text-white px-6 py-2 rounded-full font-medium transition-colors">View Menu</a>
+                            </div>
+                        </div>
+
+                        <!-- Item 2 -->
+                        <div class="group rounded-2xl overflow-hidden hover-scale bg-gray-50 border border-gray-100">
+                            <div class="relative h-64 overflow-hidden">
+                                <img src="https://images.unsplash.com/photo-1551030173-122aabc4489c?auto=format&fit=crop&q=80&w=800" alt="Cold Brew" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                                <div class="absolute top-4 right-4 bg-white text-coffee-dark font-bold px-4 py-2 rounded-full shadow-md">
+                                    $5.00
+                                </div>
+                            </div>
+                            <div class="p-8 text-center">
+                                <h3 class="text-2xl font-serif font-bold text-coffee-dark mb-3">Signature Cold Brew</h3>
+                                <p class="text-gray-600 mb-6 line-clamp-2">Slow-steeped, custom blend of beans grown to steep long and cold for a super-smooth flavor.</p>
+                                <a href="menu.html" class="inline-block border-2 border-coffee text-coffee hover:bg-coffee hover:text-white px-6 py-2 rounded-full font-medium transition-colors">View Menu</a>
+                            </div>
+                        </div>
+
+                        <!-- Item 3 -->
+                        <div class="group rounded-2xl overflow-hidden hover-scale bg-gray-50 border border-gray-100">
+                            <div class="relative h-64 overflow-hidden">
+                                <img src="https://images.unsplash.com/photo-1549488344-1f9b8d2bd1f3?auto=format&fit=crop&q=80&w=800" alt="Croissant" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                                <div class="absolute top-4 right-4 bg-white text-coffee-dark font-bold px-4 py-2 rounded-full shadow-md">
+                                    $3.75
+                                </div>
+                            </div>
+                            <div class="p-8 text-center">
+                                <h3 class="text-2xl font-serif font-bold text-coffee-dark mb-3">Almond Croissant</h3>
+                                <p class="text-gray-600 mb-6 line-clamp-2">Flaky, buttery pastry filled with rich almond paste and topped with toasted sliced almonds.</p>
+                                <a href="menu.html" class="inline-block border-2 border-coffee text-coffee hover:bg-coffee hover:text-white px-6 py-2 rounded-full font-medium transition-colors">View Menu</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Reviews Section -->
+            <section class="py-24 bg-coffee-light">
+                <div class="container mx-auto px-6">
+                    <div class="text-center mb-16">
+                        <h2 class="text-4xl font-serif font-bold text-coffee-dark mb-4">What Our Guests Say</h2>
+                        <div class="w-24 h-1 bg-coffee mx-auto rounded-full mb-8"></div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        <div class="bg-white p-8 rounded-2xl shadow-sm hover-scale">
+                            <div class="flex gap-1 text-yellow-500 mb-4">
+                                <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                                <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                                <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                                <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                                <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                            </div>
+                            <p class="text-gray-700 mb-6 italic">"The absolute best coffee in town. The atmosphere here is so relaxing, it's my new favorite spot to work and chill."</p>
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-full bg-gray-200 overflow-hidden">
+                                    <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&q=80&w=200" alt="Sarah J." class="w-full h-full object-cover">
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-coffee-dark">Sarah J.</h4>
+                                    <span class="text-sm text-gray-500">Local Guide</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-8 rounded-2xl shadow-sm hover-scale">
+                            <div class="flex gap-1 text-yellow-500 mb-4">
+                                <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                                <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                                <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                                <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                                <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                            </div>
+                            <p class="text-gray-700 mb-6 italic">"From the cold brew to the fresh pastries, everything is phenomenal. Customer service is top-notch. Highly recommend!"</p>
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-full bg-gray-200 overflow-hidden">
+                                    <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=200" alt="Michael T." class="w-full h-full object-cover">
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-coffee-dark">Michael T.</h4>
+                                    <span class="text-sm text-gray-500">Coffee Enthusiast</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-8 rounded-2xl shadow-sm hover-scale">
+                            <div class="flex gap-1 text-yellow-500 mb-4">
+                                <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                                <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                                <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                                <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                                <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                            </div>
+                            <p class="text-gray-700 mb-6 italic">"Aesthetically pleasing interior and high quality beans. The baristas really know what they are doing. Perfect cozy vibes."</p>
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-full bg-gray-200 overflow-hidden">
+                                    <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200" alt="Emily R." class="w-full h-full object-cover">
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-coffee-dark">Emily R.</h4>
+                                    <span class="text-sm text-gray-500">Creative Writer</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="bg-coffee-black text-white py-16 border-t-[8px] border-coffee-dark">
+            <div class="container mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-12">
+                <div class="col-span-1 md:col-span-1">
+                    <a href="index.html" class="flex items-center gap-2 mb-6">
+                        <i data-lucide="coffee" class="w-8 h-8 text-coffee-accent"></i>
+                        <span class="font-serif text-2xl font-bold tracking-tight text-white">Urban Brew</span>
+                    </a>
+                    <p class="text-gray-400 mb-6 line-clamp-3">Premium roasted coffee, delicious treats, and an ambiance that makes you want to stay all day.</p>
+                    <div class="flex gap-4">
+                        <a href="#" class="w-10 h-10 rounded-full bg-coffee hover:bg-coffee-accent flex items-center justify-center transition-colors">
+                            <i data-lucide="instagram" class="w-5 h-5 text-white"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-coffee hover:bg-coffee-accent flex items-center justify-center transition-colors">
+                            <i data-lucide="facebook" class="w-5 h-5 text-white"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-coffee hover:bg-coffee-accent flex items-center justify-center transition-colors">
+                            <i data-lucide="twitter" class="w-5 h-5 text-white"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="font-serif font-bold text-lg mb-6 tracking-wide">Quick Links</h4>
+                    <ul class="space-y-3 text-gray-400">
+                        <li><a href="index.html" class="hover:text-coffee-accent transition-colors">Home</a></li>
+                        <li><a href="menu.html" class="hover:text-coffee-accent transition-colors">Our Menu</a></li>
+                        <li><a href="about.html" class="hover:text-coffee-accent transition-colors">About Us</a></li>
+                        <li><a href="contact.html" class="hover:text-coffee-accent transition-colors">Contact</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-serif font-bold text-lg mb-6 tracking-wide">Information</h4>
+                    <ul class="space-y-3 text-gray-400">
+                        <li><a href="login.html" class="hover:text-coffee-accent transition-colors">Login / Signup</a></li>
+                        <li><a href="cart.html" class="hover:text-coffee-accent transition-colors">Shopping Cart</a></li>
+                        <li><a href="privacy.html" class="hover:text-coffee-accent transition-colors">Privacy Policy</a></li>
+                        <li><a href="terms.html" class="hover:text-coffee-accent transition-colors">Terms of Service</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-serif font-bold text-lg mb-6 tracking-wide">Contact Us</h4>
+                    <ul class="space-y-4 text-gray-400">
+                        <li class="flex items-start gap-3">
+                            <i data-lucide="map-pin" class="w-5 h-5 text-coffee-accent shrink-0 mt-0.5"></i>
+                            <span>123 Brew Lane, Coffee District,<br>New York, NY 10001</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i data-lucide="phone" class="w-5 h-5 text-coffee-accent shrink-0"></i>
+                            <span>+1 (555) 123-4567</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i data-lucide="mail" class="w-5 h-5 text-coffee-accent shrink-0"></i>
+                            <span>hello@urbanbrew.com</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="container mx-auto px-6 mt-16 pt-8 border-t border-gray-800 text-center text-gray-500 text-sm">
+                &copy; 2026 Urban Brew Cafe. All rights reserved.
+            </div>
+        </footer>
+
+        <!-- Event Listener for Cart reactivity across tabs/pages if needed -->
+        <script>
+            window.addEventListener('cart-updated', () => {
+                // Alpine will automatically react to property changes if we were using a more complex store,
+                // but since we read from localStorage getter, we dispatch event to trigger re-evaluation.
+            });
+            window.addEventListener('storage', () => {
+                window.dispatchEvent(new CustomEvent('cart-updated'));
+            });
+        </script>
+    </div>
+
+    <!-- Initialize Icons -->
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

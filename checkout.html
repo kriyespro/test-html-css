@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout | Urban Brew Cafe</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        coffee: {
+                            light: '#f5ebe1',
+                            DEFAULT: '#6f4e37',
+                            dark: '#4a3026',
+                            accent: '#d97706',
+                            black: '#1c1917'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Alpine.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-gray-50 text-coffee-black antialiased">
+    
+    <div x-data="{ 
+        success: false,
+        get cart() {
+            return JSON.parse(localStorage.getItem('cart') || '[]');
+        },
+        get cartTotal() {
+            return this.cart.reduce((total, item) => total + (item.price * item.quantity), 0);
+        },
+        placeOrder() {
+            this.success = true;
+            localStorage.removeItem('cart');
+        }
+    }">
+        <!-- Navigation -->
+        <nav class="w-full top-0 glass py-4 px-6 fixed z-50 shadow-sm flex items-center justify-between">
+            <a href="index.html" class="flex items-center gap-2 group">
+                <i data-lucide="coffee" class="w-6 h-6 text-coffee-dark group-hover:text-coffee-accent"></i>
+                <span class="font-serif text-xl font-bold tracking-tight text-coffee-dark">Urban Brew</span>
+            </a>
+            <a href="menu.html" class="text-sm font-medium hover:text-coffee text-gray-500">Back to Menu</a>
+        </nav>
+
+        <main class="pt-24 pb-16 px-6 max-w-5xl mx-auto" x-show="!success">
+            <h1 class="text-4xl font-serif font-bold text-coffee-dark mb-10">Checkout</h1>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
+                <!-- Form Info -->
+                <div class="lg:col-span-2 space-y-8">
+                    <!-- Contact -->
+                    <div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
+                        <h2 class="text-xl font-bold text-coffee-dark mb-4 flex items-center gap-2"><i data-lucide="user" class="w-5 h-5"></i> Contact Information</h2>
+                        <div class="grid grid-cols-2 gap-4">
+                            <input type="text" placeholder="First Name" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-coffee focus:border-transparent outline-none">
+                            <input type="text" placeholder="Last Name" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-coffee focus:border-transparent outline-none">
+                            <input type="email" placeholder="Email Address" class="col-span-2 w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-coffee focus:border-transparent outline-none">
+                            <input type="tel" placeholder="Phone Number" class="col-span-2 w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-coffee focus:border-transparent outline-none">
+                        </div>
+                    </div>
+
+                    <!-- Payment (Mock) -->
+                    <div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
+                        <h2 class="text-xl font-bold text-coffee-dark mb-4 flex items-center gap-2"><i data-lucide="credit-card" class="w-5 h-5"></i> Payment Details</h2>
+                        <div class="space-y-4">
+                            <input type="text" placeholder="Card Number" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-coffee focus:border-transparent outline-none">
+                            <div class="grid grid-cols-2 gap-4">
+                                <input type="text" placeholder="MM/YY" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-coffee focus:border-transparent outline-none">
+                                <input type="text" placeholder="CVC" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-coffee focus:border-transparent outline-none">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Order Summary -->
+                <div class="lg:col-span-1">
+                    <div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 sticky top-28">
+                        <h2 class="text-xl font-bold text-coffee-dark mb-6">Order Summary</h2>
+                        
+                        <div class="space-y-4 mb-6 pb-6 border-b border-gray-200">
+                            <template x-if="cart.length === 0">
+                                <p class="text-gray-500 italic text-sm">Your cart is empty.</p>
+                            </template>
+                            <template x-for="item in cart" :key="item.id">
+                                <div class="flex justify-between text-sm">
+                                    <span class="text-gray-600"><span x-text="item.quantity"></span>x <span x-text="item.name"></span></span>
+                                    <span class="font-medium">$<span x-text="(item.price * item.quantity).toFixed(2)"></span></span>
+                                </div>
+                            </template>
+                        </div>
+                        
+                        <div class="space-y-3 mb-8">
+                            <div class="flex justify-between text-gray-500">
+                                <span>Subtotal</span>
+                                <span>$<span x-text="cartTotal.toFixed(2)"></span></span>
+                            </div>
+                            <div class="flex justify-between text-gray-500">
+                                <span>Taxes & Fees</span>
+                                <span>$<span x-text="(cartTotal * 0.08).toFixed(2)"></span></span>
+                            </div>
+                            <div class="flex justify-between text-xl font-bold text-coffee-dark pt-3 border-t">
+                                <span>Total</span>
+                                <span>$<span x-text="(cartTotal * 1.08).toFixed(2)"></span></span>
+                            </div>
+                        </div>
+
+                        <button @click="placeOrder" :disabled="cart.length === 0" class="w-full bg-coffee hover:bg-coffee-dark disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-bold py-4 rounded-xl transition-colors flex items-center justify-center gap-2">
+                            Place Order <i data-lucide="check" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Success Screen -->
+        <main class="min-h-screen flex items-center justify-center p-6 bg-coffee-light" x-show="success" x-cloak>
+            <div class="bg-white p-12 rounded-3xl shadow-xl text-center max-w-lg w-full">
+                <div class="w-24 h-24 bg-green-100 text-green-500 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i data-lucide="check-circle" class="w-12 h-12"></i>
+                </div>
+                <h1 class="text-4xl font-serif font-bold text-coffee-dark mb-4">Order Received!</h1>
+                <p class="text-gray-600 mb-8 text-lg">Thank you for your order. We are preparing your fresh brew.</p>
+                <a href="index.html" class="inline-block bg-coffee hover:bg-coffee-dark text-white font-bold py-3 px-8 rounded-full transition-colors">
+                    Back to Home
+                </a>
+            </div>
+        </main>
+    </div>
+    
+    <script>lucide.createIcons();</script>
+</body>
+</html>
